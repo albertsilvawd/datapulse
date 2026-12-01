@@ -20,6 +20,7 @@ export const OptionalTextSchema = z
   .string()
   .trim()
   .max(500, 'Description must have at most 500 characters.')
+  .nullable()
   .optional()
   .transform((value) => (value ? value : null));
 
