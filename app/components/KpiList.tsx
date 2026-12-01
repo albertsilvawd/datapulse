@@ -145,7 +145,7 @@ export function KpiList() {
                             <button
                                 onClick={() => deleteKpi(kpi.id)}
                                 disabled={deletingId === kpi.id}
-                                className="text-sm text-destructive hover:underline disabled:opacity-50"
+                                className="text-sm text-destructive hover:underline disabled:opacity-50 bg-red-700 text-white py-2 px-4 rounded-md"
                                 aria-label={`Delete ${kpi.name}`}
                             >
                                 {deletingId === kpi.id ? "Deleting..." : "Delete"}
