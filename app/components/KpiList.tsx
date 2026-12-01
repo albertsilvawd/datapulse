@@ -37,15 +37,15 @@ export function KpiList() {
     }
 
     useEffect(() => {
-        loadKpis();
+    void Promise.resolve().then(() => {
+        void loadKpis();
+    });
 
-        window.addEventListener("kpis-updated", loadKpis);
-
-        return () => {
-            window.removeEventListener("kpis-updated", loadKpis);
-        };
-    }, []);
-
+    window.addEventListener("kpis-updated", loadKpis);
+    return () => {
+        window.removeEventListener("kpis-updated", loadKpis);
+    };
+}, []);
     async function deleteKpi(id: number) {
         setDeletingId(id);
         setError("");

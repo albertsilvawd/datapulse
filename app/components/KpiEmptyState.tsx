@@ -10,7 +10,7 @@ export function KpiEmptyState() {
       <h3 className="font-semibold">No custom KPIs yet</h3>
 
       <p className="mt-2 max-w-sm text-sm text-muted-foreground">
-        You haven't created any custom metrics.
+        You have not created any custom metrics.
         Add your first KPI to start tracking the
         business metrics that matter to you.
       </p>
