@@ -1,4 +1,3 @@
-// components/ExpenseList.tsx
 import type { Expense } from '@/lib/definitions';
 
 interface ExpenseListProps {

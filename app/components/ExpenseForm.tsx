@@ -1,4 +1,3 @@
-// components/ExpenseForm.tsx
 'use client';
 
 import { useState, type FormEvent } from 'react';

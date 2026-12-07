@@ -1,4 +1,3 @@
-// components/SalesList.tsx
 import type { Sale } from '@/lib/definitions';
 
 interface SalesListProps {

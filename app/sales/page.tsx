@@ -1,4 +1,3 @@
-// app/sales.tsx (or app/sales/page.tsx)
 'use client';
 
 import { useEffect, useState } from 'react';
