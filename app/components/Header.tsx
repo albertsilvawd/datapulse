@@ -21,7 +21,7 @@ function getInitials(name: string) {
   const parts = name.trim().split(/\s+/);
   return (
     parts.length > 1 ? `${parts[0][0]}${parts[parts.length - 1][0]}` : parts[0].slice(0, 2)
-  ).toLocaleUpperCase();
+  ).toUpperCase();
 }
 
 export default function Header({ userName }: { userName: string | null }) {

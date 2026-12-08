@@ -34,6 +34,7 @@ export async function getDashboardTotals(): Promise<DashboardTotals | null> {
     ) expenses
   `;
   const row = rows[0];
+  if (!row) return null;
 
   return {
     currency: business.currency.trim(),

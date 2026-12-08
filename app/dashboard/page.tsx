@@ -7,12 +7,21 @@ import { getDashboardTotals } from '@/lib/data/dashboard';
 
 export const metadata: Metadata = { title: 'Dashboard' };
 
+function createCurrencyFormatter(currency: string | undefined) {
+  try {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: currency?.trim() || 'USD',
+    });
+  } catch {
+    return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+  }
+}
+
 export default async function DashboardPage() {
   const totals = await getDashboardTotals();
   const hasRecords = Boolean(totals && (totals.salesCount > 0 || totals.expenseCount > 0));
-  const money = totals
-    ? new Intl.NumberFormat('en-US', { style: 'currency', currency: totals.currency })
-    : null;
+  const money = totals ? createCurrencyFormatter(totals.currency) : null;
   const percent = new Intl.NumberFormat('en-US', {
     style: 'percent',
     minimumFractionDigits: 1,
