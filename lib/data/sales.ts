@@ -67,3 +67,63 @@ export async function createSaleForCurrentUser(input: unknown): Promise<Mutation
   `;
   return { ok: true, data: rows[0] as Sale };
 }
+
+// Validates the input and updates a sale, only if it belongs to the logged-in user's business.
+export async function updateSaleForCurrentUser(
+  id: number,
+  input: unknown
+): Promise<MutationResult<Sale>> {
+  const business = await getCurrentBusiness();
+  if (!business) {
+    return { ok: false, status: 401, error: 'You must be logged in.' };
+  }
+
+  const parsed = SaleInputSchema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      status: 400,
+      error: parsed.error.issues[0]?.message ?? 'Invalid sale data.',
+    };
+  }
+
+  const { date, amount, description } = parsed.data;
+  const rows = await sql`
+    UPDATE sales
+    SET date = ${date}, amount = ${amount}, description = ${description}
+    WHERE id = ${id} AND business_id = ${business.id}
+    RETURNING
+      id,
+      business_id                 AS "businessId",
+      to_char(date, 'YYYY-MM-DD') AS "date",
+      amount::float8              AS "amount",
+      description,
+      created_at                  AS "createdAt"
+  `;
+
+  if (rows.length === 0) {
+    return { ok: false, status: 404, error: 'Sale not found.' };
+  }
+  return { ok: true, data: rows[0] as Sale };
+}
+
+// Deletes a sale, only if it belongs to the logged-in user's business.
+export async function deleteSaleForCurrentUser(
+  id: number
+): Promise<MutationResult<{ id: number }>> {
+  const business = await getCurrentBusiness();
+  if (!business) {
+    return { ok: false, status: 401, error: 'You must be logged in.' };
+  }
+
+  const rows = await sql`
+    DELETE FROM sales
+    WHERE id = ${id} AND business_id = ${business.id}
+    RETURNING id
+  `;
+
+  if (rows.length === 0) {
+    return { ok: false, status: 404, error: 'Sale not found.' };
+  }
+  return { ok: true, data: { id: rows[0].id as number } };
+}
