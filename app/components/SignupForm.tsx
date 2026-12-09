@@ -77,7 +77,7 @@ export default function SignupForm() {
       </div>
 
       {state?.error && (
-        <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+        <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-900">
           {state.error}
         </p>
       )}
@@ -85,14 +85,14 @@ export default function SignupForm() {
       <button
         type="submit"
         disabled={isPending}
-        className="w-full rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 disabled:opacity-60"
+        className="w-full rounded-lg bg-blue-900 px-4 py-2 font-semibold text-white hover:bg-blue-950 disabled:opacity-60"
       >
         {isPending ? 'Creating account...' : 'Create account'}
       </button>
 
       <p className="text-center text-sm text-slate-600">
         Already have an account?{' '}
-        <Link href="/login" className="font-semibold text-blue-700 hover:underline">
+        <Link href="/login" className="font-semibold text-blue-900 hover:underline">
           Log in
         </Link>
       </p>

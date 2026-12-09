@@ -44,7 +44,7 @@ export default function TransactionHistoryTable({
         <div className="mt-4 overflow-x-auto">
           <table className="w-full border-collapse text-left text-sm">
             <thead>
-              <tr className="border-b border-[#dce5ef] text-xs font-semibold uppercase tracking-wider text-[#50667d]">
+              <tr className="border-b border-[#dce5ef] text-xs font-semibold uppercase tracking-wider text-[#304b62]">
                 <th scope="col" className="px-3 py-2.5">Date</th>
                 <th scope="col" className="px-3 py-2.5">Type</th>
                 <th scope="col" className="px-3 py-2.5 text-right">Amount</th>
@@ -62,8 +62,8 @@ export default function TransactionHistoryTable({
                       <span
                         className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${
                           isSale
-                            ? 'bg-[#e5eff5] text-[#2f7398]'
-                            : 'bg-rose-50 text-rose-700'
+                            ? 'bg-[#e5eff5] text-[#294d65]'
+                            : 'bg-rose-50 text-rose-900'
                         }`}
                       >
                         {row.type}
@@ -71,7 +71,7 @@ export default function TransactionHistoryTable({
                     </td>
                     <td
                       className={`whitespace-nowrap px-3 py-3 text-right font-semibold ${
-                        isSale ? 'text-emerald-700' : 'text-rose-700'
+                        isSale ? 'text-emerald-900' : 'text-rose-900'
                       }`}
                     >
                       {isSale ? '+' : '-'}

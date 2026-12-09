@@ -3,7 +3,7 @@
 :root {
   --navy: #20384b;
   --navy-dark: #172d40;
-  --blue: #4d829e;
+  --blue: #294d65;
   --blue-deep: #356c8c;
   --teal: #72c9ce;
   --background: #f4f7fb;
@@ -101,7 +101,7 @@ a:focus-visible {
   background: rgb(255 255 255 / 10%);
 }
 .nav-link.is-active {
-  background: #4b7e9b;
+  background: #294d65;
   box-shadow: inset 0 1px rgb(255 255 255 / 12%);
 }
 .header-actions {
@@ -150,7 +150,7 @@ a:focus-visible {
   width: 52px;
   height: 52px;
   border-radius: 50%;
-  background: #5489a5;
+  background: #294d65;
   color: white;
   font-weight: 700;
   font-size: 18px;
@@ -250,12 +250,12 @@ a:focus-visible {
   transform: translateY(-1px);
 }
 .button-primary {
-  background: #3c7291;
+  background: #294d65;
   color: white;
   box-shadow: 0 3px 8px rgb(36 76 102 / 12%);
 }
 .button-primary:hover {
-  background: #315f7b;
+  background: #203e54;
 }
 .button-primary svg {
   width: 26px;
@@ -379,7 +379,7 @@ a:focus-visible {
   place-items: center;
   border-radius: 10px;
   background: #edf3f8;
-  color: #5288a3;
+  color: #294d65;
 }
 .visual-stats svg {
   width: 35px;
@@ -496,7 +496,7 @@ a:focus-visible {
   gap: 30px;
 }
 .footer-links a:hover {
-  color: #1e668e;
+  color: #294d65;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -525,7 +525,7 @@ a:focus-visible {
 }
 .dashboard-subtitle {
   margin: 5px 0 0;
-  color: #4c6580;
+  color: #304b62;
   font-size: 18px;
 }
 .demo-badge {
@@ -533,7 +533,7 @@ a:focus-visible {
   align-items: center;
   gap: 7px;
   margin: 0 0 8px;
-  color: #517b93;
+  color: #304b62;
   font-size: 10px;
   font-weight: 750;
   letter-spacing: 0.08em;
@@ -559,7 +559,7 @@ a:focus-visible {
   white-space: nowrap;
 }
 .period-select span:first-child {
-  color: #467995;
+  color: #294d65;
   font-size: 19px;
 }
 .period-select span:last-child {
@@ -622,13 +622,13 @@ a:focus-visible {
   white-space: nowrap;
 }
 .kpi-trend.up {
-  color: #369a42;
+  color: #286039;
 }
 .kpi-trend.down {
-  color: #da3c36;
+  color: #8f2f2b;
 }
 .kpi-trend.empty {
-  color: #75869a;
+  color: #304b62;
   font-size: 12px;
   font-weight: 500;
 }
@@ -672,7 +672,7 @@ a:focus-visible {
 }
 .panel-heading-icon {
   width: 28px;
-  color: #4d829e;
+  color: #294d65;
   font-size: 27px;
   line-height: 1;
   font-weight: 700;
@@ -686,7 +686,7 @@ a:focus-visible {
 }
 .panel-heading p {
   margin: 3px 0 0;
-  color: #577088;
+  color: #304b62;
   font-size: 14px;
 }
 .chart-empty {
@@ -706,7 +706,7 @@ a:focus-visible {
   margin-bottom: 8px;
   border-radius: 13px;
   background: #edf3f8;
-  color: #618ba5;
+  color: #294d65;
   font-size: 27px;
 }
 .chart-empty strong {
@@ -717,7 +717,7 @@ a:focus-visible {
 .chart-empty p {
   max-width: 290px;
   margin: 5px 0 0;
-  color: #73859a;
+  color: #304b62;
   font-size: 12px;
   line-height: 1.45;
 }
@@ -761,7 +761,7 @@ a:focus-visible {
 }
 .demo-note {
   margin: 7px 0 0;
-  color: #8292a3;
+  color: #304b62;
   font-size: 10px;
 }
 .expense-content {

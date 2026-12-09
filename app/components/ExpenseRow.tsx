@@ -87,7 +87,7 @@ export default function ExpenseRow({ expense, formattedAmount }: ExpenseRowProps
   }
 
   const errorMessage = error && (
-    <p role="alert" className="mt-1 text-xs text-red-700">
+    <p role="alert" className="mt-1 text-xs text-red-900">
       {error}
     </p>
   );
@@ -142,7 +142,7 @@ export default function ExpenseRow({ expense, formattedAmount }: ExpenseRowProps
             type="button"
             onClick={saveChanges}
             disabled={isBusy}
-            className={`${linkButtonClass} bg-indigo-600 text-white hover:bg-indigo-700`}
+            className={`${linkButtonClass} bg-indigo-900 text-white hover:bg-indigo-950`}
           >
             {isBusy ? 'Saving...' : 'Save'}
           </button>
@@ -172,7 +172,7 @@ export default function ExpenseRow({ expense, formattedAmount }: ExpenseRowProps
         {expense.description ? (
           expense.description
         ) : (
-          <span className="italic text-gray-500">No description</span>
+          <span className="italic text-gray-700">No description</span>
         )}
       </td>
       <td className="whitespace-nowrap px-6 py-4 text-right font-semibold text-gray-900">
@@ -184,7 +184,7 @@ export default function ExpenseRow({ expense, formattedAmount }: ExpenseRowProps
           onClick={startEditing}
           disabled={isBusy}
           aria-label={`Edit expense of ${formattedAmount} on ${expense.date}`}
-          className={`${linkButtonClass} text-indigo-700 hover:bg-indigo-50`}
+          className={`${linkButtonClass} text-indigo-900 hover:bg-indigo-50`}
         >
           Edit
         </button>
@@ -193,7 +193,7 @@ export default function ExpenseRow({ expense, formattedAmount }: ExpenseRowProps
           onClick={deleteExpense}
           disabled={isBusy}
           aria-label={`Delete expense of ${formattedAmount} on ${expense.date}`}
-          className={`${linkButtonClass} ml-2 text-red-700 hover:bg-red-50`}
+          className={`${linkButtonClass} ml-2 text-red-900 hover:bg-red-50`}
         >
           {isBusy ? 'Deleting...' : 'Delete'}
         </button>

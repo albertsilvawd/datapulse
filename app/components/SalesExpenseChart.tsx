@@ -124,7 +124,7 @@ export default function SalesExpensesChart({
               Net Progress:{' '}
               <strong
                 className={
-                  totals.netProgress >= 0 ? 'text-emerald-700' : 'text-rose-700'
+                  totals.netProgress >= 0 ? 'text-emerald-900' : 'text-rose-900'
                 }
               >
                 {money.format(totals.netProgress)}
@@ -269,7 +269,7 @@ export default function SalesExpensesChart({
                 Daily sales, expenses, and cumulative net progress
               </caption>
               <thead>
-                <tr className="border-b border-[#dce5ef] text-[#50667d]">
+                <tr className="border-b border-[#dce5ef] text-[#304b62]">
                   <th scope="col" className="py-1.5 pr-3">Date</th>
                   <th scope="col" className="py-1.5 pr-3">Sales</th>
                   <th scope="col" className="py-1.5 pr-3">Expenses</th>
