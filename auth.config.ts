@@ -1,6 +1,6 @@
 import type { NextAuthConfig } from 'next-auth';
 
-const protectedRoutes = ['/dashboard', '/sales', '/expenses'];
+const protectedRoutes = ['/dashboard', '/sales', '/expenses', '/kpis'];
 
 // Users are logged out after 1 hour without activity.
 // The session is renewed on each request, so active users stay signed in.
