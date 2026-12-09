@@ -1,7 +1,13 @@
+import type { Metadata } from 'next';
 import type { Sale } from '@/lib/definitions';
 import { getSalesForCurrentUser } from '@/lib/data/sales';
 import SalesForm from '@/app/components/SalesForm';
 import SalesList from '@/app/components/SalesList';
+
+export const metadata: Metadata = {
+  title: 'Sales',
+  description: 'Record and review your business sales in DataPulse.',
+};
 
 export const dynamic = 'force-dynamic';
 
@@ -34,9 +40,7 @@ export default async function SalesPage() {
   return (
     <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
       <div className="mb-8">
-        <h1 className="text-2xl font-bold tracking-tight text-gray-900">
-          Sales
-        </h1>
+        <h1 className="text-2xl font-bold tracking-tight text-gray-900">Sales</h1>
         <p className="mt-1 text-sm text-gray-500">
           Record new transactions and view your sales history.
         </p>

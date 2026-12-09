@@ -1,47 +1,24 @@
 'use client';
 
-import { useState, useEffect, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import type { Sale } from '@/lib/definitions';
 import { useRouter } from 'next/navigation';
+import { useToday } from '@/lib/dates';
 
 interface SalesFormProps {
   currency: string;
   onSaleAdded?: (newSale: Sale) => void;
 }
 
-const DATE_STORAGE_KEY = 'salesFormDate';
-
-function getTodayDate(): string {
-  return new Date().toISOString().split('T')[0];
-}
-
 export default function SalesForm({ currency, onSaleAdded }: SalesFormProps) {
   const router = useRouter();
-  const [date, setDate] = useState<string>(getTodayDate());
+  const today = useToday();
+  const [pickedDate, setPickedDate] = useState<string | null>(null);
+  const date = pickedDate ?? today;
   const [amount, setAmount] = useState<string>('');
   const [description, setDescription] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    try {
-      const savedDate = window.localStorage.getItem(DATE_STORAGE_KEY);
-      if (savedDate) {
-        setDate(savedDate);
-      }
-    } catch {
-      // Ignore storage access errors
-    }
-  }, []);
-
-  function handleDateChange(nextDate: string) {
-    setDate(nextDate);
-    try {
-      window.localStorage.setItem(DATE_STORAGE_KEY, nextDate);
-    } catch {
-      // Ignore storage write errors
-    }
-  }
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -75,7 +52,7 @@ export default function SalesForm({ currency, onSaleAdded }: SalesFormProps) {
 
       onSaleAdded?.(data as Sale);
       router.refresh(); // Refresh the page to show the new sale in the list
-    
+
       // Reset amount and description while keeping date for convenience
       setAmount('');
       setDescription('');
@@ -89,9 +66,7 @@ export default function SalesForm({ currency, onSaleAdded }: SalesFormProps) {
   return (
     <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
       <h2 className="text-lg font-semibold text-gray-900">Record a Sale</h2>
-      <p className="mt-1 text-xs text-gray-500">
-        Enter transaction details below.
-      </p>
+      <p className="mt-1 text-xs text-gray-500">Enter transaction details below.</p>
 
       <form onSubmit={handleSubmit} className="mt-5 space-y-4">
         {error && (
@@ -104,19 +79,23 @@ export default function SalesForm({ currency, onSaleAdded }: SalesFormProps) {
         )}
 
         <div>
-          <label htmlFor="sale-date" className="block text-sm font-medium text-gray-700">Date</label>
+          <label htmlFor="sale-date" className="block text-sm font-medium text-gray-700">
+            Date
+          </label>
           <input
             id="sale-date"
             type="date"
             required
             value={date}
-            onChange={(e) => handleDateChange(e.target.value)}
+            onChange={(e) => setPickedDate(e.target.value)}
             disabled={isSubmitting}
             className="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 disabled:bg-gray-100"
           />
         </div>
         <div>
-          <label htmlFor="sale-amount" className="block text-sm font-medium text-gray-700">Amount ({currency})</label>
+          <label htmlFor="sale-amount" className="block text-sm font-medium text-gray-700">
+            Amount ({currency})
+          </label>
           <input
             id="sale-amount"
             type="number"
@@ -131,7 +110,9 @@ export default function SalesForm({ currency, onSaleAdded }: SalesFormProps) {
           />
         </div>
         <div>
-          <label htmlFor="sale-description" className="block text-sm font-medium text-gray-700">Description <span className="font-normal text-gray-400">(optional)</span></label>
+          <label htmlFor="sale-description" className="block text-sm font-medium text-gray-700">
+            Description <span className="font-normal text-gray-400">(optional)</span>
+          </label>
           <input
             id="sale-description"
             type="text"

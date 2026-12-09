@@ -1,18 +1,13 @@
 'use client';
 
-import { useState, useEffect, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import type { Expense } from '@/lib/definitions';
 import { useRouter } from 'next/navigation';
+import { useToday } from '@/lib/dates';
 
 interface ExpenseFormProps {
   currency: string;
   onExpenseAdded?: (newExpense: Expense) => void;
-}
-
-const DATE_STORAGE_KEY = 'salesFormDate';
-
-function getTodayDate(): string {
-  return new Date().toISOString().split('T')[0];
 }
 
 const DEFAULT_CATEGORIES = [
@@ -26,37 +21,16 @@ const DEFAULT_CATEGORIES = [
   'Other',
 ];
 
-export default function ExpenseForm({
-  currency,
-  onExpenseAdded,
-}: ExpenseFormProps) {
+export default function ExpenseForm({ currency, onExpenseAdded }: ExpenseFormProps) {
   const router = useRouter();
-  const [date, setDate] = useState<string>(getTodayDate());
+  const today = useToday();
+  const [pickedDate, setPickedDate] = useState<string | null>(null);
+  const date = pickedDate ?? today;
   const [amount, setAmount] = useState<string>('');
   const [category, setCategory] = useState<string>(DEFAULT_CATEGORIES[0]);
   const [description, setDescription] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    try {
-      const savedDate = window.localStorage.getItem(DATE_STORAGE_KEY);
-      if (savedDate) {
-        setDate(savedDate);
-      }
-    } catch {
-      // Ignore storage access errors
-    }
-  }, []);
-
-  function handleDateChange(nextDate: string) {
-    setDate(nextDate);
-    try {
-      window.localStorage.setItem(DATE_STORAGE_KEY, nextDate);
-    } catch {
-      // Ignore storage write errors
-    }
-  }
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -118,22 +92,31 @@ export default function ExpenseForm({
       <p className="mt-1 text-xs text-gray-500">Enter expense details below.</p>
       <form onSubmit={handleSubmit} className="mt-5 space-y-4">
         {error && (
-          <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</div>
+          <div
+            role="alert"
+            className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+          >
+            {error}
+          </div>
         )}
         <div>
-          <label htmlFor="expense-date" className="block text-sm font-medium text-gray-700">Date</label>
+          <label htmlFor="expense-date" className="block text-sm font-medium text-gray-700">
+            Date
+          </label>
           <input
             id="expense-date"
             type="date"
             required
             value={date}
-            onChange={(e) => handleDateChange(e.target.value)}
+            onChange={(e) => setPickedDate(e.target.value)}
             disabled={isSubmitting}
             className="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 disabled:bg-gray-100"
           />
         </div>
         <div>
-          <label htmlFor="expense-amount" className="block text-sm font-medium text-gray-700">Amount ({currency})</label>
+          <label htmlFor="expense-amount" className="block text-sm font-medium text-gray-700">
+            Amount ({currency})
+          </label>
           <input
             id="expense-amount"
             type="number"
@@ -148,7 +131,9 @@ export default function ExpenseForm({
           />
         </div>
         <div>
-          <label htmlFor="expense-category" className="block text-sm font-medium text-gray-700">Category</label>
+          <label htmlFor="expense-category" className="block text-sm font-medium text-gray-700">
+            Category
+          </label>
           <input
             id="expense-category"
             type="text"
@@ -168,7 +153,9 @@ export default function ExpenseForm({
           </datalist>
         </div>
         <div>
-          <label htmlFor="expense-description" className="block text-sm font-medium text-gray-700">Description <span className="font-normal text-gray-400">(optional)</span></label>
+          <label htmlFor="expense-description" className="block text-sm font-medium text-gray-700">
+            Description <span className="font-normal text-gray-400">(optional)</span>
+          </label>
           <input
             id="expense-description"
             type="text"
