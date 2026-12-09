@@ -1,7 +1,13 @@
+import type { Metadata } from 'next';
 import type { Expense } from '@/lib/definitions';
 import { getExpensesForCurrentUser } from '@/lib/data/expenses';
 import ExpenseForm from '@/app/components/ExpenseForm';
 import ExpenseList from '@/app/components/ExpenseList';
+
+export const metadata: Metadata = {
+  title: 'Expenses',
+  description: 'Track and categorize your business expenses in DataPulse.',
+};
 
 export const dynamic = 'force-dynamic';
 
@@ -34,9 +40,7 @@ export default async function ExpensesPage() {
   return (
     <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
       <div className="mb-8">
-        <h1 className="text-2xl font-bold tracking-tight text-gray-900">
-          Expenses
-        </h1>
+        <h1 className="text-2xl font-bold tracking-tight text-gray-900">Expenses</h1>
         <p className="mt-1 text-sm text-gray-500">
           Record new expenses and view your spending history.
         </p>
