@@ -27,3 +27,13 @@ export const OptionalTextSchema = z
 // The result returned by the create functions, so API routes and forms can show clear errors.
 export type MutationResult<T> =
   { ok: true; data: T } | { ok: false; status: number; error: string };
+
+// Parses an id from the URL. Returns null if it is not a valid positive integer
+// that fits in a PostgreSQL INTEGER column.
+export function parseId(value: string): number | null {
+  if (!/^\d+$/.test(value)) {
+    return null;
+  }
+  const id = Number(value);
+  return id > 0 && id <= 2147483647 ? id : null;
+}
