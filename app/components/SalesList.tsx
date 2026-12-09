@@ -25,24 +25,24 @@ export default function SalesList({ sales, currency }: SalesListProps) {
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 px-6 py-4">
         <div>
           <h2 className="text-lg font-semibold text-gray-900">Sales History</h2>
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-gray-700">
             {sales.length} {sales.length === 1 ? 'record' : 'records'}
           </p>
         </div>
         <div className="text-right">
-          <span className="text-xs uppercase tracking-wider text-gray-500">Total</span>
+          <span className="text-xs uppercase tracking-wider text-gray-700">Total</span>
           <p className="text-lg font-bold text-gray-900">{formatCurrency(totalRevenue)}</p>
         </div>
       </div>
       {sales.length === 0 ? (
         <div className="px-6 py-12 text-center">
           <p className="text-sm font-medium text-gray-900">No sales recorded yet</p>
-          <p className="mt-1 text-xs text-gray-500">Use the form to add your first sale.</p>
+          <p className="mt-1 text-xs text-gray-700">Use the form to add your first sale.</p>
         </div>
       ) : (
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-gray-200 text-left text-sm">
-            <thead className="bg-gray-50 text-xs font-medium uppercase tracking-wider text-gray-500">
+            <thead className="bg-gray-50 text-xs font-medium uppercase tracking-wider text-gray-700">
               <tr>
                 <th scope="col" className="px-6 py-3">
                   Date

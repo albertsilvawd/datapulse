@@ -89,12 +89,12 @@ export default function ExpenseForm({ currency, onExpenseAdded }: ExpenseFormPro
   return (
     <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
       <h2 className="text-lg font-semibold text-gray-900">Record an Expense</h2>
-      <p className="mt-1 text-xs text-gray-500">Enter expense details below.</p>
+      <p className="mt-1 text-xs text-gray-700">Enter expense details below.</p>
       <form onSubmit={handleSubmit} className="mt-5 space-y-4">
         {error && (
           <div
             role="alert"
-            className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+            className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-900"
           >
             {error}
           </div>
@@ -154,7 +154,7 @@ export default function ExpenseForm({ currency, onExpenseAdded }: ExpenseFormPro
         </div>
         <div>
           <label htmlFor="expense-description" className="block text-sm font-medium text-gray-700">
-            Description <span className="font-normal text-gray-400">(optional)</span>
+            Description <span className="font-normal text-gray-700">(optional)</span>
           </label>
           <input
             id="expense-description"
@@ -169,7 +169,7 @@ export default function ExpenseForm({ currency, onExpenseAdded }: ExpenseFormPro
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+          className="w-full rounded-lg bg-indigo-900 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-950 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isSubmitting ? 'Saving...' : 'Add Expense'}
         </button>

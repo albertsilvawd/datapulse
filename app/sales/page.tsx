@@ -41,7 +41,7 @@ export default async function SalesPage() {
     <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
       <div className="mb-8">
         <h1 className="text-2xl font-bold tracking-tight text-gray-900">Sales</h1>
-        <p className="mt-1 text-sm text-gray-500">
+        <p className="mt-1 text-sm text-gray-700">
           Record new transactions and view your sales history.
         </p>
       </div>
@@ -55,7 +55,7 @@ export default async function SalesPage() {
           {fetchError ? (
             <div
               role="alert"
-              className="rounded-xl border border-red-200 bg-red-50 p-6 text-sm text-red-700"
+              className="rounded-xl border border-red-200 bg-red-50 p-6 text-sm text-red-900"
             >
               {fetchError}
             </div>
