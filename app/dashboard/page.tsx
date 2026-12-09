@@ -2,31 +2,35 @@ import type { Metadata } from 'next';
 import KpiCard from '../components/KpiCard';
 import { CartIcon, CoinsIcon, PercentIcon, StoreIcon } from '../components/icons';
 import { ExpenseCategories, SalesPerformance } from '../components/DashboardOverview';
+import SalesExpensesChart from '../components/SalesExpenseChart';
+import TransactionHistoryTable from '../components/TransactionHistoryTable';
 import { dashboardData, type KpiMetric } from '../lib/dashboard-data';
 import { getDashboardTotals } from '@/lib/data/dashboard';
+import { getCurrentBusiness } from '@/lib/data/business';
+import { getBusinessFinancialRecords } from '@/lib/data/finance-data';
+import { createCurrencyFormatter } from '../lib/currency';
 
 export const metadata: Metadata = { title: 'Dashboard' };
 
-function createCurrencyFormatter(currency: string | undefined) {
-  try {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: currency?.trim() || 'USD',
-    });
-  } catch {
-    return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
-  }
-}
-
 export default async function DashboardPage() {
-  const totals = await getDashboardTotals();
-  const hasRecords = Boolean(totals && (totals.salesCount > 0 || totals.expenseCount > 0));
-  const money = totals ? createCurrencyFormatter(totals.currency) : null;
+  const [totals, business] = await Promise.all([
+    getDashboardTotals(),
+    getCurrentBusiness(),
+  ]);
+  const records = business ? await getBusinessFinancialRecords(business) : [];
+
+  const currency = totals?.currency || business?.currency || 'USD';
+  const hasRecords = Boolean(
+    (totals && (totals.salesCount > 0 || totals.expenseCount > 0)) ||
+    records.length > 0
+  );
+  const money = totals ? createCurrencyFormatter(currency) : null;
   const percent = new Intl.NumberFormat('en-US', {
     style: 'percent',
     minimumFractionDigits: 1,
     maximumFractionDigits: 1,
   });
+
   const metrics: KpiMetric[] = [
     {
       title: 'Total Sales',
@@ -40,7 +44,7 @@ export default async function DashboardPage() {
     },
     {
       title: 'Net Profit',
-      value: hasRecords ? money!.format(totals!.profit) : null,
+      value: hasRecords && totals ? money!.format(totals.profit) : null,
       icon: CoinsIcon,
     },
     {
@@ -49,6 +53,7 @@ export default async function DashboardPage() {
       icon: PercentIcon,
     },
   ];
+
   return (
     <main className="dashboard-main">
       <div className="dashboard-heading">
@@ -78,6 +83,14 @@ export default async function DashboardPage() {
           categories={dashboardData.expenseCategories}
           total={dashboardData.expenseTotal}
         />
+      </section>
+
+      <section
+        className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-2"
+        aria-label="Sales, expenses progress, and chronological history"
+      >
+        <SalesExpensesChart records={records} currency={currency} />
+        <TransactionHistoryTable records={records} currency={currency} />
       </section>
     </main>
   );
