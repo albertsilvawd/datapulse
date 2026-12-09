@@ -1,4 +1,5 @@
 import type { HistoryRow } from '@/lib/data/finance-data';
+import { createCurrencyFormatter } from '../lib/currency';
 
 interface TransactionHistoryTableProps {
   records: HistoryRow[];
@@ -9,11 +10,7 @@ export default function TransactionHistoryTable({
   records,
   currency,
 }: TransactionHistoryTableProps) {
-  const money = new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: currency || 'USD',
-    maximumFractionDigits: 2,
-  });
+  const money = createCurrencyFormatter(currency, { maximumFractionDigits: 2 });
 
   const sortedRecords = [...records].sort((a, b) => {
     const dateDiff = a.date.localeCompare(b.date);

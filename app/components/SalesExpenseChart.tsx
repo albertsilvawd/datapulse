@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import type { HistoryRow } from '@/lib/data/finance-data';
+import { createCurrencyFormatter } from '../lib/currency';
 
 interface SalesExpensesChartProps {
   records: HistoryRow[];
@@ -22,12 +23,7 @@ export default function SalesExpensesChart({
   const [showTextAlt, setShowTextAlt] = useState(false);
 
   const money = useMemo(
-    () =>
-      new Intl.NumberFormat('en-US', {
-        style: 'currency',
-        currency: currency || 'USD',
-        maximumFractionDigits: 2,
-      }),
+    () => createCurrencyFormatter(currency, { maximumFractionDigits: 2 }),
     [currency]
   );
 

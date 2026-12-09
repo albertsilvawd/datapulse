@@ -8,6 +8,7 @@ import { dashboardData, type KpiMetric } from '../lib/dashboard-data';
 import { getDashboardTotals } from '@/lib/data/dashboard';
 import { getCurrentBusiness } from '@/lib/data/business';
 import { getBusinessFinancialRecords } from '@/lib/data/finance-data';
+import { createCurrencyFormatter } from '../lib/currency';
 
 export const metadata: Metadata = { title: 'Dashboard' };
 
@@ -18,14 +19,12 @@ export default async function DashboardPage() {
   ]);
   const records = business ? await getBusinessFinancialRecords(business) : [];
 
-  const currency = totals?.currency ?? business?.currency ?? 'USD';
+  const currency = totals?.currency || business?.currency || 'USD';
   const hasRecords = Boolean(
     (totals && (totals.salesCount > 0 || totals.expenseCount > 0)) ||
     records.length > 0
   );
-  const money = totals
-    ? new Intl.NumberFormat('en-US', { style: 'currency', currency })
-    : null;
+  const money = totals ? createCurrencyFormatter(currency) : null;
   const percent = new Intl.NumberFormat('en-US', {
     style: 'percent',
     minimumFractionDigits: 1,
