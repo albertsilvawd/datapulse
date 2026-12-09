@@ -1,20 +1,47 @@
 'use client';
-import { useState, type FormEvent } from 'react';
+
+import { useState, useEffect, type FormEvent } from 'react';
 import type { Sale } from '@/lib/definitions';
+import { useRouter } from 'next/navigation';
 
 interface SalesFormProps {
   currency: string;
-  onSaleAdded: (newSale: Sale) => void;
+  onSaleAdded?: (newSale: Sale) => void;
+}
+
+const DATE_STORAGE_KEY = 'salesFormDate';
+
+function getTodayDate(): string {
+  return new Date().toISOString().split('T')[0];
 }
 
 export default function SalesForm({ currency, onSaleAdded }: SalesFormProps) {
-  const today = new Date().toISOString().split('T')[0];
-
-  const [date, setDate] = useState<string>(today);
+  const router = useRouter();
+  const [date, setDate] = useState<string>(getTodayDate());
   const [amount, setAmount] = useState<string>('');
   const [description, setDescription] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    try {
+      const savedDate = window.localStorage.getItem(DATE_STORAGE_KEY);
+      if (savedDate) {
+        setDate(savedDate);
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+  }, []);
+
+  function handleDateChange(nextDate: string) {
+    setDate(nextDate);
+    try {
+      window.localStorage.setItem(DATE_STORAGE_KEY, nextDate);
+    } catch {
+      // Ignore storage write errors
+    }
+  }
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -46,8 +73,9 @@ export default function SalesForm({ currency, onSaleAdded }: SalesFormProps) {
         return;
       }
 
-      onSaleAdded(data as Sale);
-
+      onSaleAdded?.(data as Sale);
+      router.refresh(); // Refresh the page to show the new sale in the list
+    
       // Reset amount and description while keeping date for convenience
       setAmount('');
       setDescription('');
@@ -82,7 +110,7 @@ export default function SalesForm({ currency, onSaleAdded }: SalesFormProps) {
             type="date"
             required
             value={date}
-            onChange={(e) => setDate(e.target.value)}
+            onChange={(e) => handleDateChange(e.target.value)}
             disabled={isSubmitting}
             className="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 disabled:bg-gray-100"
           />

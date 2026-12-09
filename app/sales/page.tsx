@@ -1,50 +1,35 @@
-'use client';
-
-import { useEffect, useState } from 'react';
 import type { Sale } from '@/lib/definitions';
+import { getSalesForCurrentUser } from '@/lib/data/sales';
 import SalesForm from '@/app/components/SalesForm';
 import SalesList from '@/app/components/SalesList';
 
-export default function SalesPage() {
-  const [sales, setSales] = useState<Sale[]>([]);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [fetchError, setFetchError] = useState<string | null>(null);
+export const dynamic = 'force-dynamic';
 
-  // Set default currency or pass dynamically if you have a business endpoint/context
-  const currency = 'USD';
+async function loadSales(): Promise<{
+  sales: Sale[];
+  fetchError: string | null;
+}> {
+  try {
+    const rows = await getSalesForCurrentUser();
 
-  useEffect(() => {
-    async function loadSales() {
-      try {
-        const response = await fetch('/api/sales');
-        const data = await response.json();
-
-        if (!response.ok) {
-          setFetchError(data.error || 'Failed to load sales.');
-          return;
-        }
-
-        setSales(data as Sale[]);
-      } catch {
-        setFetchError('Unable to load sales history.');
-      } finally {
-        setIsLoading(false);
-      }
+    if (!rows) {
+      return { sales: [], fetchError: 'You must be logged in.' };
     }
 
-    loadSales();
-  }, []);
+    const sales: Sale[] = rows.map((row) => ({
+      ...row,
+      amount: Number(row.amount),
+    }));
 
-  function handleSaleAdded(newSale: Sale) {
-    setSales((prev) =>
-      [newSale, ...prev].sort((a, b) => {
-        if (a.date !== b.date) {
-          return b.date.localeCompare(a.date);
-        }
-        return b.id - a.id;
-      })
-    );
+    return { sales, fetchError: null };
+  } catch {
+    return { sales: [], fetchError: 'Unable to load sales history.' };
   }
+}
+
+export default async function SalesPage() {
+  const currency = 'USD';
+  const { sales, fetchError } = await loadSales();
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
@@ -59,15 +44,11 @@ export default function SalesPage() {
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
         <section className="lg:col-span-1">
-          <SalesForm currency={currency} onSaleAdded={handleSaleAdded} />
+          <SalesForm currency={currency} />
         </section>
 
         <section className="lg:col-span-2">
-          {isLoading ? (
-            <div className="rounded-xl border border-gray-200 bg-white p-12 text-center text-sm text-gray-500 shadow-sm">
-              Loading sales...
-            </div>
-          ) : fetchError ? (
+          {fetchError ? (
             <div
               role="alert"
               className="rounded-xl border border-red-200 bg-red-50 p-6 text-sm text-red-700"

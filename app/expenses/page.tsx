@@ -1,49 +1,35 @@
-'use client';
-
-import { useEffect, useState } from 'react';
 import type { Expense } from '@/lib/definitions';
+import { getExpensesForCurrentUser } from '@/lib/data/expenses';
 import ExpenseForm from '@/app/components/ExpenseForm';
 import ExpenseList from '@/app/components/ExpenseList';
 
-export default function ExpensesPage() {
-  const [expenses, setExpenses] = useState<Expense[]>([]);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [fetchError, setFetchError] = useState<string | null>(null);
+export const dynamic = 'force-dynamic';
 
-  const currency = 'USD';
+async function loadExpenses(): Promise<{
+  expenses: Expense[];
+  fetchError: string | null;
+}> {
+  try {
+    const rows = await getExpensesForCurrentUser();
 
-  useEffect(() => {
-    async function loadExpenses() {
-      try {
-        const response = await fetch('/api/expenses');
-        const data = await response.json();
-
-        if (!response.ok) {
-          setFetchError(data.error || 'Failed to load expenses.');
-          return;
-        }
-
-        setExpenses(data as Expense[]);
-      } catch {
-        setFetchError('Unable to load expenses history.');
-      } finally {
-        setIsLoading(false);
-      }
+    if (!rows) {
+      return { expenses: [], fetchError: 'You must be logged in.' };
     }
 
-    loadExpenses();
-  }, []);
+    const expenses: Expense[] = rows.map((row) => ({
+      ...row,
+      amount: Number(row.amount),
+    }));
 
-  function handleExpenseAdded(newExpense: Expense) {
-    setExpenses((prev) =>
-      [newExpense, ...prev].sort((a, b) => {
-        if (a.date !== b.date) {
-          return b.date.localeCompare(a.date);
-        }
-        return b.id - a.id;
-      })
-    );
+    return { expenses, fetchError: null };
+  } catch {
+    return { expenses: [], fetchError: 'Unable to load expenses history.' };
   }
+}
+
+export default async function ExpensesPage() {
+  const currency = 'USD';
+  const { expenses, fetchError } = await loadExpenses();
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
@@ -58,15 +44,11 @@ export default function ExpensesPage() {
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
         <section className="lg:col-span-1">
-          <ExpenseForm currency={currency} onExpenseAdded={handleExpenseAdded} />
+          <ExpenseForm currency={currency} />
         </section>
 
         <section className="lg:col-span-2">
-          {isLoading ? (
-            <div className="rounded-xl border border-gray-200 bg-white p-12 text-center text-sm text-gray-500 shadow-sm">
-              Loading expenses...
-            </div>
-          ) : fetchError ? (
+          {fetchError ? (
             <div
               role="alert"
               className="rounded-xl border border-red-200 bg-red-50 p-6 text-sm text-red-700"
