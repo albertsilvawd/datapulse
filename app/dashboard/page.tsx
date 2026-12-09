@@ -11,6 +11,17 @@ import { getBusinessFinancialRecords } from '@/lib/data/finance-data';
 
 export const metadata: Metadata = { title: 'Dashboard' };
 
+function createCurrencyFormatter(currency: string | undefined) {
+  try {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: currency?.trim() || 'USD',
+    });
+  } catch {
+    return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+  }
+}
+
 export default async function DashboardPage() {
   const [totals, business] = await Promise.all([
     getDashboardTotals(),

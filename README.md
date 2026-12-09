@@ -40,18 +40,24 @@ DataPulse uses Auth.js v5 with email and password (Credentials provider).
 - `AUTH_SECRET` must be set in `.env.local` (see `.env.example`). Never commit it.
 - Every signup also creates the user's first business.
 - To read data safely, use the helpers in `lib/data/business.ts`. `getCurrentBusiness()` and `getOwnedBusiness(id)` always filter by the logged-in user, so a user cannot access another user's business records.
+- Sessions expire after 1 hour without activity (`SESSION_MAX_AGE_SECONDS` in `auth.config.ts`). Each request renews the session, so active users stay signed in. After the timeout, protected pages redirect to `/login`.
+- The session settings live in `auth.config.ts` because both `proxy.ts` and `auth.ts` use that file. If they were only in `auth.ts`, the proxy would renew the cookie with the default 30-day lifetime.
 
 ## API
 
 All endpoints require a logged-in user and only return or change data from that user's business. Requests without a session receive `401`.
 
-| Method | Route           | Description                                                                                                            | Success |
-| ------ | --------------- | ---------------------------------------------------------------------------------------------------------------------- | ------- |
-| GET    | `/api/health`   | Checks the database connection and lists the tables                                                                    | `200`   |
-| GET    | `/api/sales`    | Lists the sales of the logged-in user's business (newest first)                                                        | `200`   |
-| POST   | `/api/sales`    | Creates a sale. Body: `{ "date": "YYYY-MM-DD", "amount": 850.5, "description": "optional" }`                           | `201`   |
-| GET    | `/api/expenses` | Lists the expenses of the logged-in user's business (newest first)                                                     | `200`   |
-| POST   | `/api/expenses` | Creates an expense. Body: `{ "date": "YYYY-MM-DD", "amount": 320, "category": "Supplies", "description": "optional" }` | `201`   |
+| Method | Route                | Description                                                                                                            | Success |
+| ------ | -------------------- | ---------------------------------------------------------------------------------------------------------------------- | ------- |
+| GET    | `/api/health`        | Checks the database connection and lists the tables                                                                    | `200`   |
+| GET    | `/api/sales`         | Lists the sales of the logged-in user's business (newest first)                                                        | `200`   |
+| POST   | `/api/sales`         | Creates a sale. Body: `{ "date": "YYYY-MM-DD", "amount": 850.5, "description": "optional" }`                           | `201`   |
+| GET    | `/api/expenses`      | Lists the expenses of the logged-in user's business (newest first)                                                     | `200`   |
+| POST   | `/api/expenses`      | Creates an expense. Body: `{ "date": "YYYY-MM-DD", "amount": 320, "category": "Supplies", "description": "optional" }` | `201`   |
+| PUT    | `/api/sales/[id]`    | Updates a sale. Same body as POST. Returns `404` if the sale does not exist or belongs to another business             | `200`   |
+| DELETE | `/api/sales/[id]`    | Deletes a sale of the logged-in user's business                                                                        | `200`   |
+| PUT    | `/api/expenses/[id]` | Updates an expense. Same body as POST. Returns `404` if the expense does not exist or belongs to another business      | `200`   |
+| DELETE | `/api/expenses/[id]` | Deletes an expense of the logged-in user's business                                                                    | `200`   |
 
 Invalid input returns `400` with an `error` message (for example, an invalid date or a negative amount). The business id is always taken from the session, never from the request body.
 
