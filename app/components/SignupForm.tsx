@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useActionState } from 'react';
 import { signup } from '@/lib/actions/auth';
+import Alert from '@/app/components/Alert';
 
 const inputClass =
   'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-700';
@@ -76,11 +77,7 @@ export default function SignupForm() {
         </p>
       </div>
 
-      {state?.error && (
-        <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-900">
-          {state.error}
-        </p>
-      )}
+      {state?.error && <Alert>{state.error}</Alert>}
 
       <button
         type="submit"

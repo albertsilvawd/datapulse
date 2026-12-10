@@ -1,5 +1,6 @@
 import SaleRow from './SaleRow';
 import type { Sale } from '@/lib/definitions';
+import EmptyState from '@/app/components/EmptyState';
 
 interface SalesListProps {
   sales: Sale[];
@@ -35,10 +36,10 @@ export default function SalesList({ sales, currency }: SalesListProps) {
         </div>
       </div>
       {sales.length === 0 ? (
-        <div className="px-6 py-12 text-center">
-          <p className="text-sm font-medium text-gray-900">No sales recorded yet</p>
-          <p className="mt-1 text-xs text-gray-700">Use the form to add your first sale.</p>
-        </div>
+        <EmptyState
+          title="No sales recorded yet"
+          description="Use the form to add your first sale."
+        />
       ) : (
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-gray-200 text-left text-sm">

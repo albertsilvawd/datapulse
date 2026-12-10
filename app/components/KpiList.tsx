@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import type { Kpi } from '@/lib/definitions';
 import { KpiEmptyState } from '@/app/components/KpiEmptyState';
+import Alert from '@/app/components/Alert';
 
 export function KpiList() {
   const [kpis, setKpis] = useState<Kpi[]>([]);
@@ -64,29 +65,28 @@ export function KpiList() {
   }
 
   if (loading) {
-    return <p className="text-sm text-muted-foreground">Loading KPIs...</p>;
+    return <p className="text-sm text-gray-700">Loading KPIs...</p>;
   }
 
   return (
     <section className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-lg font-semibold">Your KPIs</h2>
+          <h2 className="text-lg font-semibold text-gray-900">Your KPIs</h2>
 
-          <p className="text-sm text-muted-foreground">Manage your custom business metrics.</p>
+          <p className="text-sm text-gray-700">Manage your custom business metrics.</p>
         </div>
 
-        <span className="text-sm text-muted-foreground">{kpis.length} total</span>
+        <span className="text-sm text-gray-700">{kpis.length} total</span>
       </div>
 
       {error && (
-        <p role="alert" className="text-sm text-destructive">
+        <Alert>
           {error}
-
-          <button onClick={loadKpis} className="ml-2 underline">
+          <button type="button" onClick={loadKpis} className="ml-2 font-medium underline">
             Retry
           </button>
-        </p>
+        </Alert>
       )}
 
       {kpis.length === 0 && !error ? (
@@ -96,24 +96,25 @@ export function KpiList() {
           {kpis.map((kpi) => (
             <div
               key={kpi.id}
-              className="flex items-center justify-between rounded-xl border bg-card p-4"
+              className="flex items-center justify-between rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
             >
               <div className="space-y-1">
-                <h3 className="font-medium">{kpi.name}</h3>
+                <h3 className="font-medium text-gray-900">{kpi.name}</h3>
 
-                <p className="text-sm text-muted-foreground">Unit: {kpi.unit}</p>
+                <p className="text-sm text-gray-700">Unit: {kpi.unit}</p>
 
-                <p className="text-sm text-muted-foreground">
+                <p className="text-sm text-gray-700">
                   Target: {kpi.targetValue ?? 'Not specified'}
                 </p>
 
-                <p className="text-sm text-muted-foreground">Period: {kpi.period}</p>
+                <p className="text-sm text-gray-700">Period: {kpi.period}</p>
               </div>
 
               <button
                 onClick={() => deleteKpi(kpi.id)}
                 disabled={deletingId === kpi.id}
-                className="text-sm text-destructive hover:underline disabled:opacity-50 bg-red-900 text-white py-2 px-4 rounded-md"
+                type="button"
+                className="rounded-md bg-red-900 px-4 py-2 text-sm text-white hover:bg-red-950 disabled:opacity-50"
                 aria-label={`Delete ${kpi.name}`}
               >
                 {deletingId === kpi.id ? 'Deleting...' : 'Delete'}
