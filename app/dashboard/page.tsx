@@ -4,27 +4,67 @@ import { CartIcon, CoinsIcon, PercentIcon, StoreIcon } from '../components/icons
 import { ExpenseCategories, SalesPerformance } from '../components/DashboardOverview';
 import SalesExpensesChart from '../components/SalesExpenseChart';
 import TransactionHistoryTable from '../components/TransactionHistoryTable';
-import { dashboardData, type KpiMetric } from '../lib/dashboard-data';
+import type { ExpenseCategory, KpiMetric, SalesPoint } from '../lib/dashboard-data';
 import { getDashboardTotals } from '@/lib/data/dashboard';
 import { getCurrentBusiness } from '@/lib/data/business';
-import { getBusinessFinancialRecords } from '@/lib/data/finance-data';
+import { getBusinessFinancialRecords, type HistoryRow } from '@/lib/data/finance-data';
 import { createCurrencyFormatter } from '../lib/currency';
 
 export const metadata: Metadata = { title: 'Dashboard' };
 
+const CATEGORY_COLORS: ExpenseCategory['color'][] = ['blue', 'mid', 'light', 'pale'];
+
+// Monthly sales totals for the Sales Performance chart, oldest month first.
+function buildSalesSeries(records: HistoryRow[]): SalesPoint[] {
+  const totals = new Map<string, number>();
+  for (const record of records) {
+    if (record.type !== 'sale') continue;
+    const monthKey = record.date.slice(0, 7); // 'YYYY-MM'
+    totals.set(monthKey, (totals.get(monthKey) ?? 0) + record.amount);
+  }
+  return [...totals.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([monthKey, value]) => ({
+      month: new Date(`${monthKey}-01T00:00:00Z`).toLocaleDateString('en-US', {
+        month: 'short',
+        year: 'numeric',
+        timeZone: 'UTC',
+      }),
+      value,
+    }));
+}
+
+// Expense totals by category: the three largest, plus "Other" for the rest.
+function buildExpenseCategories(records: HistoryRow[]): ExpenseCategory[] {
+  const totals = new Map<string, number>();
+  for (const record of records) {
+    if (record.type !== 'expense') continue;
+    const label = record.category?.trim() || 'Uncategorized';
+    totals.set(label, (totals.get(label) ?? 0) + record.amount);
+  }
+  const sorted = [...totals.entries()].sort(([, a], [, b]) => b - a);
+  const top = sorted.slice(0, 3);
+  const otherTotal = sorted.slice(3).reduce((sum, [, value]) => sum + value, 0);
+  if (otherTotal > 0) top.push(['Other', otherTotal]);
+  return top.map(([label, value], index) => ({
+    label,
+    value,
+    color: CATEGORY_COLORS[index % CATEGORY_COLORS.length],
+  }));
+}
+
 export default async function DashboardPage() {
-  const [totals, business] = await Promise.all([
-    getDashboardTotals(),
-    getCurrentBusiness(),
-  ]);
+  const [totals, business] = await Promise.all([getDashboardTotals(), getCurrentBusiness()]);
   const records = business ? await getBusinessFinancialRecords(business) : [];
 
   const currency = totals?.currency || business?.currency || 'USD';
   const hasRecords = Boolean(
-    (totals && (totals.salesCount > 0 || totals.expenseCount > 0)) ||
-    records.length > 0
+    (totals && (totals.salesCount > 0 || totals.expenseCount > 0)) || records.length > 0
   );
   const money = totals ? createCurrencyFormatter(currency) : null;
+  const salesSeries = buildSalesSeries(records);
+  const expenseCategories = buildExpenseCategories(records);
+  const expenseTotal = totals?.expenseCount && money ? money.format(totals.expenses) : null;
   const percent = new Intl.NumberFormat('en-US', {
     style: 'percent',
     minimumFractionDigits: 1,
@@ -78,11 +118,8 @@ export default async function DashboardPage() {
       </section>
 
       <section className="dashboard-charts" aria-label="Business performance charts">
-        <SalesPerformance data={dashboardData.salesSeries} />
-        <ExpenseCategories
-          categories={dashboardData.expenseCategories}
-          total={dashboardData.expenseTotal}
-        />
+        <SalesPerformance data={salesSeries} />
+        <ExpenseCategories categories={expenseCategories} total={expenseTotal} />
       </section>
 
       <section
