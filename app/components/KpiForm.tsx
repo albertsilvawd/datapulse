@@ -1,61 +1,55 @@
-"use client";
+'use client';
 
-import { useState } from "react";
+import { useState } from 'react';
 
 export function KpiForm() {
-  const [name, setName] = useState("");
-  const [unit, setUnit] = useState("");
-  const [targetValue, setTargetValue] = useState("");
-  const [period, setPeriod] = useState("");
-  const [error, setError] = useState("");
+  const [name, setName] = useState('');
+  const [unit, setUnit] = useState('');
+  const [targetValue, setTargetValue] = useState('');
+  const [period, setPeriod] = useState('');
+  const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
-    setError("");
+    setError('');
 
     if (!name.trim()) {
-      setError("KPI name is required.");
+      setError('KPI name is required.');
       return;
     }
 
     if (!unit.trim()) {
-      setError("Unit is required.");
+      setError('Unit is required.');
       return;
     }
 
     if (!period) {
-      setError("Please select a period.");
+      setError('Please select a period.');
       return;
     }
 
     if (
-      targetValue.trim() !== "" &&
-      (
-        !Number.isFinite(Number(targetValue)) ||
-        Math.abs(Number(targetValue)) >= 10_000_000_000
-      )
+      targetValue.trim() !== '' &&
+      (!Number.isFinite(Number(targetValue)) || Math.abs(Number(targetValue)) >= 10_000_000_000)
     ) {
-      setError("Please enter a valid target value.");
+      setError('Please enter a valid target value.');
       return;
     }
 
     setLoading(true);
 
     try {
-      const response = await fetch("/api/kpis", {
-        method: "POST",
+      const response = await fetch('/api/kpis', {
+        method: 'POST',
         headers: {
-          "Content-Type": "application/json",
+          'Content-Type': 'application/json',
         },
         body: JSON.stringify({
           name: name.trim(),
           unit: unit.trim(),
-          target_value:
-            targetValue.trim() === ""
-              ? null
-              : Number(targetValue),
+          target_value: targetValue.trim() === '' ? null : Number(targetValue),
           period,
         }),
       });
@@ -63,20 +57,20 @@ export function KpiForm() {
       const data = await response.json();
 
       if (!response.ok) {
-        setError(data.error || "Failed to save KPI.");
+        setError(data.error || 'Failed to save KPI.');
         return;
       }
 
       // Notify the KPI list to fetch the latest records.
-      window.dispatchEvent(new Event("kpis-updated"));
+      window.dispatchEvent(new Event('kpis-updated'));
 
       // Reset the form after successful creation.
-      setName("");
-      setUnit("");
-      setTargetValue("");
-      setPeriod("");
+      setName('');
+      setUnit('');
+      setTargetValue('');
+      setPeriod('');
     } catch {
-      setError("Unable to connect to the server.");
+      setError('Unable to connect to the server.');
     } finally {
       setLoading(false);
     }
@@ -84,16 +78,11 @@ export function KpiForm() {
 
   return (
     <section className="rounded-xl border bg-card p-6">
-      <h2 className="text-lg font-semibold">
-        Add custom KPI
-      </h2>
+      <h2 className="text-lg font-semibold">Add custom KPI</h2>
 
-      <p className="mb-5 text-sm text-muted-foreground">
-        Define a new metric for your business.
-      </p>
+      <p className="mb-5 text-sm text-muted-foreground">Define a new metric for your business.</p>
 
       <form onSubmit={handleSubmit} className="space-y-4">
-
         <div className="space-y-2">
           <label htmlFor="kpi-name" className="text-sm font-medium">
             KPI Name <span className="text-destructive">*</span>
@@ -104,7 +93,7 @@ export function KpiForm() {
             value={name}
             onChange={(e) => {
               setName(e.target.value);
-              setError("");
+              setError('');
             }}
             placeholder="e.g. Customer Retention Rate"
             className="w-full rounded-md border bg-background px-3 py-2 text-sm"
@@ -142,7 +131,7 @@ export function KpiForm() {
             value={targetValue}
             onChange={(e) => {
               setTargetValue(e.target.value);
-              setError("");
+              setError('');
             }}
             placeholder="e.g. 95"
             className="w-full rounded-md border bg-background px-3 py-2 text-sm"
@@ -178,9 +167,8 @@ export function KpiForm() {
           disabled={loading}
           className="rounded-md bg-black px-4 py-2 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-50"
         >
-          {loading ? "Adding..." : "Add KPI"}
+          {loading ? 'Adding...' : 'Add KPI'}
         </button>
-
       </form>
     </section>
   );

@@ -2,8 +2,7 @@ export function createCurrencyFormatter(
   currency?: string | null,
   options: Omit<Intl.NumberFormatOptions, 'style' | 'currency'> = {}
 ): Intl.NumberFormat {
-  const normalized =
-    typeof currency === 'string' ? currency.trim().toUpperCase() : '';
+  const normalized = typeof currency === 'string' ? currency.trim().toUpperCase() : '';
 
   if (normalized.length === 3) {
     try {
