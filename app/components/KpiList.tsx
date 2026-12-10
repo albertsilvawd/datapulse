@@ -1,161 +1,128 @@
-"use client";
+'use client';
 
-import { useEffect, useState } from "react";
-import type { Kpi } from "@/lib/definitions";
-import { KpiEmptyState } from "@/app/components/KpiEmptyState";
+import { useEffect, useState } from 'react';
+import type { Kpi } from '@/lib/definitions';
+import { KpiEmptyState } from '@/app/components/KpiEmptyState';
+import Alert from '@/app/components/Alert';
 
 export function KpiList() {
-    const [kpis, setKpis] = useState<Kpi[]>([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
-    const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [kpis, setKpis] = useState<Kpi[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [deletingId, setDeletingId] = useState<number | null>(null);
 
-    async function loadKpis() {
-        try {
-            setError("");
+  async function loadKpis() {
+    try {
+      setError('');
 
-            const response = await fetch("/api/kpis", {
-                cache: "no-store",
-            });
+      const response = await fetch('/api/kpis', {
+        cache: 'no-store',
+      });
 
-            const data = await response.json();
+      const data = await response.json();
 
-            if (!response.ok) {
-                throw new Error(data.error || "Failed to load KPIs.");
-            }
+      if (!response.ok) {
+        throw new Error(data.error || 'Failed to load KPIs.');
+      }
 
-            setKpis(data.kpis);
-        } catch (err) {
-            setError(
-                err instanceof Error
-                    ? err.message
-                    : "Unable to load KPIs. Please try again."
-            );
-        } finally {
-            setLoading(false);
-        }
+      setKpis(data.kpis);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to load KPIs. Please try again.');
+    } finally {
+      setLoading(false);
     }
+  }
 
-    useEffect(() => {
+  useEffect(() => {
     void Promise.resolve().then(() => {
-        void loadKpis();
+      void loadKpis();
     });
 
-    window.addEventListener("kpis-updated", loadKpis);
+    window.addEventListener('kpis-updated', loadKpis);
     return () => {
-        window.removeEventListener("kpis-updated", loadKpis);
+      window.removeEventListener('kpis-updated', loadKpis);
     };
-}, []);
-    async function deleteKpi(id: number) {
-        setDeletingId(id);
-        setError("");
+  }, []);
+  async function deleteKpi(id: number) {
+    setDeletingId(id);
+    setError('');
 
-        try {
-            const response = await fetch(
-                `/api/kpis?id=${encodeURIComponent(id)}`,
-                { method: "DELETE" }
-            );
+    try {
+      const response = await fetch(`/api/kpis?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
 
-            const data = await response.json();
+      const data = await response.json();
 
-            if (!response.ok) {
-                throw new Error(data.error || "Failed to delete KPI.");
-            }
+      if (!response.ok) {
+        throw new Error(data.error || 'Failed to delete KPI.');
+      }
 
-            await loadKpis();
-        } catch (err) {
-            setError(
-                err instanceof Error
-                    ? err.message
-                    : "Unable to delete KPI. Please try again."
-            );
-        } finally {
-            setDeletingId(null);
-        }
+      await loadKpis();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to delete KPI. Please try again.');
+    } finally {
+      setDeletingId(null);
     }
+  }
 
-    if (loading) {
-        return (
-            <p className="text-sm text-muted-foreground">
-                Loading KPIs...
-            </p>
-        );
-    }
+  if (loading) {
+    return <p className="text-sm text-gray-700">Loading KPIs...</p>;
+  }
 
+  return (
+    <section className="space-y-4">
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-lg font-semibold text-gray-900">Your KPIs</h2>
 
-    return (
-        <section className="space-y-4">
+          <p className="text-sm text-gray-700">Manage your custom business metrics.</p>
+        </div>
 
-            <div className="flex items-center justify-between">
-                <div>
-                    <h2 className="text-lg font-semibold">
-                        Your KPIs
-                    </h2>
+        <span className="text-sm text-gray-700">{kpis.length} total</span>
+      </div>
 
-                    <p className="text-sm text-muted-foreground">
-                        Manage your custom business metrics.
-                    </p>
-                </div>
+      {error && (
+        <Alert>
+          {error}
+          <button type="button" onClick={loadKpis} className="ml-2 font-medium underline">
+            Retry
+          </button>
+        </Alert>
+      )}
 
-                <span className="text-sm text-muted-foreground">
-                    {kpis.length} total
-                </span>
-            </div>
+      {kpis.length === 0 && !error ? (
+        <KpiEmptyState />
+      ) : kpis.length > 0 ? (
+        <div className="space-y-3">
+          {kpis.map((kpi) => (
+            <div
+              key={kpi.id}
+              className="flex items-center justify-between rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
+            >
+              <div className="space-y-1">
+                <h3 className="font-medium text-gray-900">{kpi.name}</h3>
 
-            {error && (
-                <p role="alert" className="text-sm text-destructive">
-                    {error}
+                <p className="text-sm text-gray-700">Unit: {kpi.unit}</p>
 
-                    <button
-                        onClick={loadKpis}
-                        className="ml-2 underline"
-                    >
-                        Retry
-                    </button>
+                <p className="text-sm text-gray-700">
+                  Target: {kpi.targetValue ?? 'Not specified'}
                 </p>
-            )}
 
-            {kpis.length === 0 && !error ? (
-                <KpiEmptyState />
-            ) : kpis.length > 0 ? (
-                <div className="space-y-3">
-                    {kpis.map((kpi) => (
-                        <div
-                            key={kpi.id}
-                            className="flex items-center justify-between rounded-xl border bg-card p-4"
-                        >
-                            <div className="space-y-1">
-                                <h3 className="font-medium">
-                                    {kpi.name}
-                                </h3>
+                <p className="text-sm text-gray-700">Period: {kpi.period}</p>
+              </div>
 
-                                <p className="text-sm text-muted-foreground">
-                                    Unit: {kpi.unit}
-                                </p>
-
-                                <p className="text-sm text-muted-foreground">
-                                    Target: {kpi.targetValue ?? "Not specified"}
-                                </p>
-
-                                <p className="text-sm text-muted-foreground">
-                                    Period: {kpi.period}
-                                </p>
-                            </div>
-
-                            <button
-                                onClick={() => deleteKpi(kpi.id)}
-                                disabled={deletingId === kpi.id}
-                                className="text-sm text-destructive hover:underline disabled:opacity-50 bg-red-900 text-white py-2 px-4 rounded-md"
-                                aria-label={`Delete ${kpi.name}`}
-                            >
-                                {deletingId === kpi.id ? "Deleting..." : "Delete"}
-                            </button>
-                        </div>
-                    ))}
-                </div>
-            ) : null}
-
-        </section>
-    );
-
+              <button
+                onClick={() => deleteKpi(kpi.id)}
+                disabled={deletingId === kpi.id}
+                type="button"
+                className="rounded-md bg-red-900 px-4 py-2 text-sm text-white hover:bg-red-950 disabled:opacity-50"
+                aria-label={`Delete ${kpi.name}`}
+              >
+                {deletingId === kpi.id ? 'Deleting...' : 'Delete'}
+              </button>
+            </div>
+          ))}
+        </div>
+      ) : null}
+    </section>
+  );
 }

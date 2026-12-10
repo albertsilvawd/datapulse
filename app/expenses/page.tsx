@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import Alert from '@/app/components/Alert';
+import PageHeader from '@/app/components/PageHeader';
 import type { Expense } from '@/lib/definitions';
 import { getExpensesForCurrentUser } from '@/lib/data/expenses';
 import ExpenseForm from '@/app/components/ExpenseForm';
@@ -39,12 +41,10 @@ export default async function ExpensesPage() {
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold tracking-tight text-gray-900">Expenses</h1>
-        <p className="mt-1 text-sm text-gray-700">
-          Record new expenses and view your spending history.
-        </p>
-      </div>
+      <PageHeader
+        title="Expenses"
+        description="Record new expenses and view your spending history."
+      />
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
         <section className="lg:col-span-1">
@@ -53,12 +53,7 @@ export default async function ExpensesPage() {
 
         <section className="lg:col-span-2">
           {fetchError ? (
-            <div
-              role="alert"
-              className="rounded-xl border border-red-200 bg-red-50 p-6 text-sm text-red-900"
-            >
-              {fetchError}
-            </div>
+            <Alert className="rounded-xl p-6">{fetchError}</Alert>
           ) : (
             <ExpenseList expenses={expenses} currency={currency} />
           )}

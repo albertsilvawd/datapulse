@@ -21,10 +21,3 @@ export type DashboardData = {
   expenseCategories: ExpenseCategory[];
   expenseTotal: string | null;
 };
-
-// Charts remain empty until issue #11 supplies their data.
-export const dashboardData: Omit<DashboardData, 'metrics'> = {
-  salesSeries: [],
-  expenseCategories: [],
-  expenseTotal: null,
-};

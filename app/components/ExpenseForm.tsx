@@ -4,6 +4,7 @@ import { useState, type FormEvent } from 'react';
 import type { Expense } from '@/lib/definitions';
 import { useRouter } from 'next/navigation';
 import { useToday } from '@/lib/dates';
+import Alert from '@/app/components/Alert';
 
 interface ExpenseFormProps {
   currency: string;
@@ -91,14 +92,7 @@ export default function ExpenseForm({ currency, onExpenseAdded }: ExpenseFormPro
       <h2 className="text-lg font-semibold text-gray-900">Record an Expense</h2>
       <p className="mt-1 text-xs text-gray-700">Enter expense details below.</p>
       <form onSubmit={handleSubmit} className="mt-5 space-y-4">
-        {error && (
-          <div
-            role="alert"
-            className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-900"
-          >
-            {error}
-          </div>
-        )}
+        {error && <Alert>{error}</Alert>}
         <div>
           <label htmlFor="expense-date" className="block text-sm font-medium text-gray-700">
             Date

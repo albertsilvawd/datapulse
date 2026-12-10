@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import Alert from '@/app/components/Alert';
+import PageHeader from '@/app/components/PageHeader';
 import type { Sale } from '@/lib/definitions';
 import { getSalesForCurrentUser } from '@/lib/data/sales';
 import SalesForm from '@/app/components/SalesForm';
@@ -39,12 +41,10 @@ export default async function SalesPage() {
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold tracking-tight text-gray-900">Sales</h1>
-        <p className="mt-1 text-sm text-gray-700">
-          Record new transactions and view your sales history.
-        </p>
-      </div>
+      <PageHeader
+        title="Sales"
+        description="Record new transactions and view your sales history."
+      />
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
         <section className="lg:col-span-1">
@@ -53,12 +53,7 @@ export default async function SalesPage() {
 
         <section className="lg:col-span-2">
           {fetchError ? (
-            <div
-              role="alert"
-              className="rounded-xl border border-red-200 bg-red-50 p-6 text-sm text-red-900"
-            >
-              {fetchError}
-            </div>
+            <Alert className="rounded-xl p-6">{fetchError}</Alert>
           ) : (
             <SalesList sales={sales} currency={currency} />
           )}

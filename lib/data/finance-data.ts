@@ -13,9 +13,7 @@ export interface HistoryRow {
   createdAt: string;
 }
 
-export async function getBusinessFinancialRecords(
-  business: Business
-): Promise<HistoryRow[]> {
+export async function getBusinessFinancialRecords(business: Business): Promise<HistoryRow[]> {
   const [salesRows, expenseRows] = await Promise.all([
     sql`
       SELECT

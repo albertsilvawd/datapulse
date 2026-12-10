@@ -1,5 +1,6 @@
 import ExpenseRow from './ExpenseRow';
 import type { Expense } from '@/lib/definitions';
+import EmptyState from '@/app/components/EmptyState';
 
 interface ExpenseListProps {
   expenses: Expense[];
@@ -35,10 +36,10 @@ export default function ExpenseList({ expenses, currency }: ExpenseListProps) {
         </div>
       </div>
       {expenses.length === 0 ? (
-        <div className="px-6 py-12 text-center">
-          <p className="text-sm font-medium text-gray-900">No expenses recorded yet</p>
-          <p className="mt-1 text-xs text-gray-700">Use the form to add your first expense.</p>
-        </div>
+        <EmptyState
+          title="No expenses recorded yet"
+          description="Use the form to add your first expense."
+        />
       ) : (
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-gray-200 text-left text-sm">

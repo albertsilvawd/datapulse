@@ -16,10 +16,7 @@ interface DailySeriesPoint {
   netProgress: number;
 }
 
-export default function SalesExpensesChart({
-  records,
-  currency,
-}: SalesExpensesChartProps) {
+export default function SalesExpensesChart({ records, currency }: SalesExpensesChartProps) {
   const [showTextAlt, setShowTextAlt] = useState(false);
 
   const money = useMemo(
@@ -87,10 +84,7 @@ export default function SalesExpensesChart({
 
   const width = 760;
   const height = 190;
-  const maxVal = Math.max(
-    ...series.flatMap((p) => [p.sales, p.expenses]),
-    1
-  );
+  const maxVal = Math.max(...series.flatMap((p) => [p.sales, p.expenses]), 1);
 
   const getX = (index: number) => {
     if (series.length <= 1) return 380;
@@ -102,9 +96,7 @@ export default function SalesExpensesChart({
   };
 
   const salesPoints = series.map((p, i) => `${getX(i)},${getY(p.sales)}`).join(' ');
-  const expensePoints = series
-    .map((p, i) => `${getX(i)},${getY(p.expenses)}`)
-    .join(' ');
+  const expensePoints = series.map((p, i) => `${getX(i)},${getY(p.expenses)}`).join(' ');
 
   const yLabels = [1, 0.75, 0.5, 0.25, 0].map((ratio) => {
     const val = maxVal * ratio;
@@ -122,11 +114,7 @@ export default function SalesExpensesChart({
             <h2 id="sales-expenses-chart-title">Sales & Expenses Over Time</h2>
             <p>
               Net Progress:{' '}
-              <strong
-                className={
-                  totals.netProgress >= 0 ? 'text-emerald-900' : 'text-rose-900'
-                }
-              >
+              <strong className={totals.netProgress >= 0 ? 'text-emerald-900' : 'text-rose-900'}>
                 {money.format(totals.netProgress)}
               </strong>
             </p>
@@ -190,14 +178,7 @@ export default function SalesExpensesChart({
                 <desc id="se-chart-desc">{accessibleSummary}</desc>
 
                 {[20, 57, 94, 132, 170].map((y) => (
-                  <line
-                    key={y}
-                    x1="0"
-                    x2="760"
-                    y1={y}
-                    y2={y}
-                    className="chart-gridline"
-                  />
+                  <line key={y} x1="0" x2="760" y1={y} y2={y} className="chart-gridline" />
                 ))}
 
                 {series.length > 1 && (
@@ -258,9 +239,7 @@ export default function SalesExpensesChart({
           <div
             id="sales-expenses-text-alt"
             className={
-              showTextAlt
-                ? 'mt-4 border-t border-[#dce5ef] pt-3 text-xs text-[#20384b]'
-                : 'sr-only'
+              showTextAlt ? 'mt-4 border-t border-[#dce5ef] pt-3 text-xs text-[#20384b]' : 'sr-only'
             }
           >
             <p className="mb-2 font-medium">{accessibleSummary}</p>
@@ -270,10 +249,18 @@ export default function SalesExpensesChart({
               </caption>
               <thead>
                 <tr className="border-b border-[#dce5ef] text-[#304b62]">
-                  <th scope="col" className="py-1.5 pr-3">Date</th>
-                  <th scope="col" className="py-1.5 pr-3">Sales</th>
-                  <th scope="col" className="py-1.5 pr-3">Expenses</th>
-                  <th scope="col" className="py-1.5">Cumulative Net</th>
+                  <th scope="col" className="py-1.5 pr-3">
+                    Date
+                  </th>
+                  <th scope="col" className="py-1.5 pr-3">
+                    Sales
+                  </th>
+                  <th scope="col" className="py-1.5 pr-3">
+                    Expenses
+                  </th>
+                  <th scope="col" className="py-1.5">
+                    Cumulative Net
+                  </th>
                 </tr>
               </thead>
               <tbody>
